@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم - النظام المحاسبي{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-tachometer-alt me-2 text-primary"></i>لوحة التحكم</h2>
+    <span class="text-muted">مرحباً بك في النظام المحاسبي</span>
+</div>
+
+<!-- Cards Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">إجمالي الأصول</p>
+                        <h4 class="fw-bold text-success mb-0">{{ total_assets|number }} ر.س</h4>
+                    </div>
+                    <div class="stat-icon bg-success-subtle rounded-circle p-3">
+                        <i class="fas fa-coins fa-lg text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">إجمالي الخصوم</p>
+                        <h4 class="fw-bold text-danger mb-0">{{ total_liabilities|number }} ر.س</h4>
+                    </div>
+                    <div class="stat-icon bg-danger-subtle rounded-circle p-3">
+                        <i class="fas fa-file-invoice-dollar fa-lg text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">صافي الربح</p>
+                        <h4 class="fw-bold {% if net_profit >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">
+                            {{ net_profit|number }} ر.س
+                        </h4>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle rounded-circle p-3">
+                        <i class="fas fa-chart-line fa-lg text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">إجمالي الإيرادات</p>
+                        <h4 class="fw-bold text-info mb-0">{{ total_revenue|number }} ر.س</h4>
+                    </div>
+                    <div class="stat-icon bg-info-subtle rounded-circle p-3">
+                        <i class="fas fa-dollar-sign fa-lg text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h5 class="fw-bold">{{ customers_count }}</h5>
+                <p class="text-muted mb-0 small">عملاء نشطين</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-truck fa-2x text-warning mb-2"></i>
+                <h5 class="fw-bold">{{ suppliers_count }}</h5>
+                <p class="text-muted mb-0 small">موردون نشطون</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-hand-holding-usd fa-2x text-success mb-2"></i>
+                <h5 class="fw-bold text-success">{{ total_receivable|number }}</h5>
+                <p class="text-muted mb-0 small">إجمالي المستحقات</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-money-bill-wave fa-2x text-danger mb-2"></i>
+                <h5 class="fw-bold text-danger">{{ total_payable|number }}</h5>
+                <p class="text-muted mb-0 small">إجمالي المستحقات للموردين</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Journal Entries -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-journal-whills me-2 text-primary"></i>آخر قيود اليومية</h6>
+                <a href="{{ url_for('journal_list') }}" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_entries %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم القيد</th>
+                                <th>التاريخ</th>
+                                <th>البيان</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in recent_entries %}
+                            <tr>
+                                <td><a href="{{ url_for('journal_view', id=entry.id) }}" class="text-decoration-none fw-bold">{{ entry.entry_number }}</a></td>
+                                <td class="text-muted small">{{ entry.entry_date.strftime('%Y/%m/%d') }}</td>
+                                <td class="text-truncate" style="max-width:150px">{{ entry.description }}</td>
+                                <td class="fw-bold">{{ entry.total_debit|number }}</td>
+                                <td>
+                                    {% if entry.is_posted %}
+                                        <span class="badge bg-success">مرحّل</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">مسودة</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                    <p>لا توجد قيود بعد</p>
+                    <a href="{{ url_for('journal_new') }}" class="btn btn-primary btn-sm">إضافة قيد</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-file-invoice-dollar me-2 text-success"></i>آخر الفواتير</h6>
+                <a href="{{ url_for('invoices_list') }}" class="btn btn-sm btn-outline-success">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_invoices %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>العميل</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inv in recent_invoices %}
+                            <tr>
+                                <td><a href="{{ url_for('invoice_view', id=inv.id) }}" class="text-decoration-none fw-bold">{{ inv.invoice_number }}</a></td>
+                                <td>{{ inv.customer.name }}</td>
+                                <td class="fw-bold">{{ inv.total_amount|number }}</td>
+                                <td>
+                                    {% if inv.status == 'paid' %}<span class="badge bg-success">مدفوعة</span>
+                                    {% elif inv.status == 'posted' %}<span class="badge bg-info">مرحّلة</span>
+                                    {% elif inv.status == 'cancelled' %}<span class="badge bg-secondary">ملغاة</span>
+                                    {% else %}<span class="badge bg-warning text-dark">مسودة</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                    <p>لا توجد فواتير بعد</p>
+                    <a href="{{ url_for('invoice_new') }}" class="btn btn-success btn-sm">فاتورة جديدة</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row g-3 mt-2">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="fas fa-bolt me-2 text-warning"></i>روابط سريعة</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('journal_new') }}" class="btn btn-outline-primary"><i class="fas fa-plus me-1"></i>قيد يومية جديد</a>
+                    <a href="{{ url_for('invoice_new') }}" class="btn btn-outline-success"><i class="fas fa-plus me-1"></i>فاتورة بيع جديدة</a>
+                    <a href="{{ url_for('purchase_new') }}" class="btn btn-outline-warning"><i class="fas fa-plus me-1"></i>فاتورة شراء جديدة</a>
+                    <a href="{{ url_for('customer_new') }}" class="btn btn-outline-info"><i class="fas fa-user-plus me-1"></i>عميل جديد</a>
+                    <a href="{{ url_for('trial_balance') }}" class="btn btn-outline-secondary"><i class="fas fa-balance-scale me-1"></i>ميزان المراجعة</a>
+                    <a href="{{ url_for('income_statement') }}" class="btn btn-outline-secondary"><i class="fas fa-chart-line me-1"></i>قائمة الدخل</a>
+                    <a href="{{ url_for('balance_sheet') }}" class="btn btn-outline-secondary"><i class="fas fa-columns me-1"></i>الميزانية العمومية</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

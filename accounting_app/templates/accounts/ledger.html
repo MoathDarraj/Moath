@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}دفتر الأستاذ - {{ account.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-book-open me-2 text-primary"></i>دفتر الأستاذ: {{ account.name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('accounts_list') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i>رجوع</a>
+        <button onclick="window.print()" class="btn btn-outline-primary"><i class="fas fa-print me-1"></i>طباعة</button>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card border-0 bg-primary bg-opacity-10 text-center p-3">
+            <p class="mb-1 small text-muted">كود الحساب</p>
+            <h5 class="fw-bold text-primary">{{ account.code }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-info bg-opacity-10 text-center p-3">
+            <p class="mb-1 small text-muted">نوع الحساب</p>
+            <h5 class="fw-bold text-info">{{ account.type_label }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-success bg-opacity-10 text-center p-3">
+            <p class="mb-1 small text-muted">الرصيد الحالي</p>
+            <h5 class="fw-bold {% if account.get_balance() >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {{ account.get_balance()|number }} ر.س
+            </h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-warning bg-opacity-10 text-center p-3">
+            <p class="mb-1 small text-muted">عدد الحركات</p>
+            <h5 class="fw-bold text-warning">{{ ledger_rows|length }}</h5>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if ledger_rows %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>رقم القيد</th>
+                        <th>البيان</th>
+                        <th>مدين</th>
+                        <th>دائن</th>
+                        <th>الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in ledger_rows %}
+                    <tr>
+                        <td>{{ row.line.entry.entry_date.strftime('%Y/%m/%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('journal_view', id=row.line.entry.id) }}" class="text-decoration-none fw-bold">
+                                {{ row.line.entry.entry_number }}
+                            </a>
+                        </td>
+                        <td>{{ row.line.description or row.line.entry.description }}</td>
+                        <td class="text-success fw-bold">{{ row.line.debit|number if row.line.debit > 0 else '-' }}</td>
+                        <td class="text-danger fw-bold">{{ row.line.credit|number if row.line.credit > 0 else '-' }}</td>
+                        <td class="fw-bold {% if row.balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ row.balance|number }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-secondary fw-bold">
+                    <tr>
+                        <td colspan="3">الإجمالي</td>
+                        <td class="text-success">{{ ledger_rows|sum(attribute='line.debit')|number }}</td>
+                        <td class="text-danger">{{ ledger_rows|sum(attribute='line.credit')|number }}</td>
+                        <td class="{% if account.get_balance() >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ account.get_balance()|number }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+            <p>لا توجد حركات لهذا الحساب</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

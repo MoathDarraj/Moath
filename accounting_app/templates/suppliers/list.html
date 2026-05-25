@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}الموردون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-truck me-2 text-warning"></i>الموردون</h2>
+    <a href="{{ url_for('supplier_new') }}" class="btn btn-warning text-white"><i class="fas fa-plus me-1"></i>مورد جديد</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if suppliers %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>الكود</th>
+                        <th>الاسم</th>
+                        <th>الهاتف</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>المستحق للمورد</th>
+                        <th class="text-center">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supplier in suppliers %}
+                    <tr>
+                        <td><span class="badge bg-warning text-dark">{{ supplier.code }}</span></td>
+                        <td class="fw-bold">{{ supplier.name }}</td>
+                        <td>{{ supplier.phone or '-' }}</td>
+                        <td>{{ supplier.email or '-' }}</td>
+                        <td class="fw-bold {% if supplier.get_balance() > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ supplier.get_balance()|number }} ر.س
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('supplier_view', id=supplier.id) }}" class="btn btn-sm btn-outline-info me-1"><i class="fas fa-eye"></i></a>
+                            <a href="{{ url_for('supplier_edit', id=supplier.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-truck fa-4x mb-3 opacity-50"></i>
+            <h5>لا يوجد موردون بعد</h5>
+            <a href="{{ url_for('supplier_new') }}" class="btn btn-warning text-white mt-2">إضافة مورد</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

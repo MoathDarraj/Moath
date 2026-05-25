@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}قيد يومية جديد{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-plus-circle me-2 text-primary"></i>قيد يومية جديد</h2>
+    <a href="{{ url_for('journal_list') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<form method="POST" id="journalForm">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary bg-opacity-10">
+            <h6 class="mb-0 fw-bold text-primary"><i class="fas fa-info-circle me-2"></i>بيانات القيد</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">التاريخ <span class="text-danger">*</span></label>
+                    <input type="date" name="entry_date" class="form-control" value="{{ today }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">المرجع</label>
+                    <input type="text" name="reference" class="form-control" placeholder="رقم المرجع (اختياري)">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">البيان <span class="text-danger">*</span></label>
+                    <input type="text" name="description" class="form-control" placeholder="وصف القيد" required>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-success bg-opacity-10 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-success"><i class="fas fa-list me-2"></i>بنود القيد</h6>
+            <button type="button" class="btn btn-sm btn-success" onclick="addLine()">
+                <i class="fas fa-plus me-1"></i>إضافة سطر
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0" id="linesTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:35%">الحساب</th>
+                            <th style="width:30%">البيان</th>
+                            <th style="width:15%">مدين</th>
+                            <th style="width:15%">دائن</th>
+                            <th style="width:5%"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linesBody">
+                        <tr>
+                            <td>
+                                <select name="account_id[]" class="form-select form-select-sm account-select">
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                    <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="text" name="line_description[]" class="form-control form-control-sm" placeholder="بيان السطر"></td>
+                            <td><input type="number" name="debit[]" class="form-control form-control-sm debit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+                            <td><input type="number" name="credit[]" class="form-control form-control-sm credit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+                            <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(this)"><i class="fas fa-times"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <select name="account_id[]" class="form-select form-select-sm account-select">
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                    <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="text" name="line_description[]" class="form-control form-control-sm" placeholder="بيان السطر"></td>
+                            <td><input type="number" name="debit[]" class="form-control form-control-sm debit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+                            <td><input type="number" name="credit[]" class="form-control form-control-sm credit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+                            <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(this)"><i class="fas fa-times"></i></button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light fw-bold">
+                            <td colspan="2" class="text-end">الإجمالي</td>
+                            <td><span id="totalDebit" class="text-success">0.00</span></td>
+                            <td><span id="totalCredit" class="text-danger">0.00</span></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5">
+                                <div id="balanceStatus" class="text-center py-2 fw-bold text-muted">
+                                    أدخل المبالغ للتحقق من التوازن
+                                </div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-1"></i>حفظ القيد
+        </button>
+        <a href="{{ url_for('journal_list') }}" class="btn btn-outline-secondary px-4">إلغاء</a>
+    </div>
+</form>
+
+<template id="lineTemplate">
+    <tr>
+        <td>
+            <select name="account_id[]" class="form-select form-select-sm account-select">
+                <option value="">-- اختر الحساب --</option>
+                {% for acc in accounts %}
+                <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="text" name="line_description[]" class="form-control form-control-sm" placeholder="بيان السطر"></td>
+        <td><input type="number" name="debit[]" class="form-control form-control-sm debit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+        <td><input type="number" name="credit[]" class="form-control form-control-sm credit-input" step="0.01" min="0" value="0" oninput="updateTotals()"></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(this)"><i class="fas fa-times"></i></button></td>
+    </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addLine() {
+    const template = document.getElementById('lineTemplate');
+    const clone = template.content.cloneNode(true);
+    document.getElementById('linesBody').appendChild(clone);
+}
+
+function removeLine(btn) {
+    const rows = document.querySelectorAll('#linesBody tr');
+    if (rows.length <= 1) return;
+    btn.closest('tr').remove();
+    updateTotals();
+}
+
+function updateTotals() {
+    const debits = document.querySelectorAll('.debit-input');
+    const credits = document.querySelectorAll('.credit-input');
+    let totalD = 0, totalC = 0;
+    debits.forEach(i => totalD += parseFloat(i.value) || 0);
+    credits.forEach(i => totalC += parseFloat(i.value) || 0);
+
+    document.getElementById('totalDebit').textContent = totalD.toLocaleString('ar-SA', {minimumFractionDigits: 2});
+    document.getElementById('totalCredit').textContent = totalC.toLocaleString('ar-SA', {minimumFractionDigits: 2});
+
+    const status = document.getElementById('balanceStatus');
+    if (Math.abs(totalD - totalC) < 0.001 && totalD > 0) {
+        status.innerHTML = '<span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i>القيد متوازن</span>';
+    } else if (totalD > 0 || totalC > 0) {
+        const diff = Math.abs(totalD - totalC).toFixed(2);
+        status.innerHTML = `<span class="badge bg-danger fs-6"><i class="fas fa-exclamation-circle me-1"></i>الفرق: ${diff}</span>`;
+    } else {
+        status.innerHTML = '<span class="text-muted">أدخل المبالغ للتحقق من التوازن</span>';
+    }
+}
+</script>
+{% endblock %}

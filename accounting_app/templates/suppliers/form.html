@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{% if supplier %}تعديل مورد{% else %}مورد جديد{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        <i class="fas fa-{% if supplier %}edit{% else %}plus{% endif %} me-2 text-warning"></i>
+        {% if supplier %}تعديل: {{ supplier.name }}{% else %}إضافة مورد جديد{% endif %}
+    </h2>
+    <a href="{{ url_for('suppliers_list') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">اسم المورد <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ supplier.name if supplier else '' }}" required placeholder="الاسم الكامل للمورد">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">رقم الهاتف</label>
+                            <input type="text" name="phone" class="form-control" value="{{ supplier.phone if supplier else '' }}" placeholder="05xxxxxxxx">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">البريد الإلكتروني</label>
+                            <input type="email" name="email" class="form-control" value="{{ supplier.email if supplier else '' }}" placeholder="example@email.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">الرقم الضريبي</label>
+                            <input type="text" name="tax_number" class="form-control" value="{{ supplier.tax_number if supplier else '' }}" placeholder="الرقم الضريبي">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">العنوان</label>
+                            <textarea name="address" class="form-control" rows="2" placeholder="عنوان المورد">{{ supplier.address if supplier else '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning text-white px-4"><i class="fas fa-save me-1"></i>حفظ</button>
+                        <a href="{{ url_for('suppliers_list') }}" class="btn btn-outline-secondary px-4">إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

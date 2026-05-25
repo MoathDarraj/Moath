@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}فاتورة {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-file-invoice-dollar me-2 text-success"></i>فاتورة رقم: {{ invoice.invoice_number }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('invoices_list') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i>رجوع</a>
+        <button onclick="window.print()" class="btn btn-outline-primary"><i class="fas fa-print me-1"></i>طباعة</button>
+        {% if invoice.status == 'draft' %}
+        <form method="POST" action="{{ url_for('invoice_post', id=invoice.id) }}" class="d-inline">
+            <button type="submit" class="btn btn-info text-white"><i class="fas fa-check me-1"></i>ترحيل</button>
+        </form>
+        <form method="POST" action="{{ url_for('invoice_cancel', id=invoice.id) }}" class="d-inline" onsubmit="return confirm('هل تريد إلغاء هذه الفاتورة؟')">
+            <button type="submit" class="btn btn-outline-danger"><i class="fas fa-ban me-1"></i>إلغاء</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4 print-card">
+    <div class="card-body">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h4 class="fw-bold text-primary"><i class="fas fa-calculator me-2"></i>النظام المحاسبي</h4>
+                <p class="text-muted mb-0">فاتورة ضريبية</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h3 class="fw-bold">{{ invoice.invoice_number }}</h3>
+                <p class="text-muted mb-0">
+                    التاريخ: <strong>{{ invoice.invoice_date.strftime('%Y/%m/%d') }}</strong><br>
+                    {% if invoice.due_date %}
+                    الاستحقاق: <strong>{{ invoice.due_date.strftime('%Y/%m/%d') }}</strong>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <h6 class="fw-bold mb-2">بيانات العميل:</h6>
+                    <p class="mb-1 fw-bold">{{ invoice.customer.name }}</p>
+                    {% if invoice.customer.phone %}<p class="mb-1 text-muted small">هاتف: {{ invoice.customer.phone }}</p>{% endif %}
+                    {% if invoice.customer.tax_number %}<p class="mb-1 text-muted small">الرقم الضريبي: {{ invoice.customer.tax_number }}</p>{% endif %}
+                    {% if invoice.customer.address %}<p class="mb-0 text-muted small">{{ invoice.customer.address }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="badge fs-6 bg-{% if invoice.status == 'paid' %}success{% elif invoice.status == 'posted' %}info{% elif invoice.status == 'cancelled' %}secondary{% else %}warning text-dark{% endif %} p-2">
+                    {{ invoice.status_label }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Invoice Lines -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered">
+                <thead class="table-success">
+                    <tr>
+                        <th>#</th>
+                        <th>الوصف</th>
+                        <th class="text-center">الكمية</th>
+                        <th class="text-end">سعر الوحدة</th>
+                        <th class="text-end">الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in invoice.lines %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ line.description }}</td>
+                        <td class="text-center">{{ line.quantity|number }}</td>
+                        <td class="text-end">{{ line.unit_price|number }} ر.س</td>
+                        <td class="text-end fw-bold">{{ (line.quantity * line.unit_price)|number }} ر.س</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted">المجموع قبل الخصم:</td>
+                        <td class="text-end fw-bold">{{ invoice.subtotal|number }} ر.س</td>
+                    </tr>
+                    {% if invoice.discount > 0 %}
+                    <tr>
+                        <td class="text-muted">الخصم ({{ invoice.discount }}%):</td>
+                        <td class="text-end text-danger">- {{ invoice.discount_amount|number }} ر.س</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-muted">المجموع قبل الضريبة:</td>
+                        <td class="text-end fw-bold">{{ invoice.taxable_amount|number }} ر.س</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">ضريبة القيمة المضافة ({{ invoice.tax_rate }}%):</td>
+                        <td class="text-end text-warning fw-bold">{{ invoice.tax_amount|number }} ر.س</td>
+                    </tr>
+                    <tr class="border-top">
+                        <td class="fw-bold fs-5">الإجمالي:</td>
+                        <td class="text-end fw-bold fs-5 text-success">{{ invoice.total_amount|number }} ر.س</td>
+                    </tr>
+                    {% if invoice.paid_amount > 0 %}
+                    <tr>
+                        <td class="text-muted">المدفوع:</td>
+                        <td class="text-end text-success">{{ invoice.paid_amount|number }} ر.س</td>
+                    </tr>
+                    <tr class="border-top">
+                        <td class="fw-bold">المتبقي:</td>
+                        <td class="text-end fw-bold text-danger">{{ invoice.remaining_amount|number }} ر.س</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        {% if invoice.notes %}
+        <div class="mt-3 p-3 bg-light rounded">
+            <strong>ملاحظات:</strong> {{ invoice.notes }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Payment Section -->
+{% if invoice.status == 'posted' and invoice.remaining_amount > 0 %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-success bg-opacity-10">
+        <h6 class="mb-0 fw-bold text-success"><i class="fas fa-money-bill me-2"></i>تسجيل دفعة</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('invoice_pay', id=invoice.id) }}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">مبلغ الدفعة</label>
+                <div class="input-group">
+                    <input type="number" name="amount" class="form-control" value="{{ invoice.remaining_amount }}" min="0.01" max="{{ invoice.remaining_amount }}" step="0.01" required>
+                    <span class="input-group-text">ر.س</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100"><i class="fas fa-check me-1"></i>تسجيل الدفع</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}النظام المحاسبي{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+            <i class="fas fa-calculator me-2"></i>النظام المحاسبي
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-tachometer-alt me-1"></i>لوحة التحكم
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-book me-1"></i>المحاسبة
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('accounts_list') }}"><i class="fas fa-sitemap me-2"></i>دليل الحسابات</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('journal_list') }}"><i class="fas fa-journal-whills me-2"></i>قيود اليومية</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('account_new') }}"><i class="fas fa-plus me-2"></i>حساب جديد</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('journal_new') }}"><i class="fas fa-plus me-2"></i>قيد جديد</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-file-invoice me-1"></i>المبيعات
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('customers_list') }}"><i class="fas fa-users me-2"></i>العملاء</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('invoices_list') }}"><i class="fas fa-file-invoice-dollar me-2"></i>فواتير البيع</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('customer_new') }}"><i class="fas fa-user-plus me-2"></i>عميل جديد</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('invoice_new') }}"><i class="fas fa-plus me-2"></i>فاتورة جديدة</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-shopping-cart me-1"></i>المشتريات
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('suppliers_list') }}"><i class="fas fa-truck me-2"></i>الموردون</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('purchases_list') }}"><i class="fas fa-file-invoice me-2"></i>فواتير الشراء</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('supplier_new') }}"><i class="fas fa-plus me-2"></i>مورد جديد</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('purchase_new') }}"><i class="fas fa-plus me-2"></i>فاتورة شراء جديدة</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-chart-bar me-1"></i>التقارير
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('trial_balance') }}"><i class="fas fa-balance-scale me-2"></i>ميزان المراجعة</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('income_statement') }}"><i class="fas fa-chart-line me-2"></i>قائمة الدخل</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('balance_sheet') }}"><i class="fas fa-columns me-2"></i>الميزانية العمومية</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('customers_aging') }}"><i class="fas fa-clock me-2"></i>تقادم الذمم المدينة</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('suppliers_aging') }}"><i class="fas fa-clock me-2"></i>تقادم الذمم الدائنة</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="footer mt-5 py-3 bg-light border-top">
+    <div class="container text-center text-muted">
+        <small><i class="fas fa-calculator me-1"></i>النظام المحاسبي &copy; {{ now().year if now is defined else 2024 }}</small>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

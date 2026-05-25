@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}ميزان المراجعة{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-balance-scale me-2 text-primary"></i>ميزان المراجعة</h2>
+    <button onclick="window.print()" class="btn btn-outline-primary"><i class="fas fa-print me-1"></i>طباعة</button>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-primary text-white text-center py-3">
+        <h5 class="mb-0 fw-bold">ميزان المراجعة الإجمالي</h5>
+        <small>حتى تاريخ اليوم</small>
+    </div>
+    <div class="card-body p-0">
+        {% if data %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>كود الحساب</th>
+                        <th>اسم الحساب</th>
+                        <th>النوع</th>
+                        <th class="text-end">إجمالي المدين</th>
+                        <th class="text-end">إجمالي الدائن</th>
+                        <th class="text-end">الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ row.account.code }}</span></td>
+                        <td>
+                            <a href="{{ url_for('account_ledger', id=row.account.id) }}" class="text-decoration-none">
+                                {{ row.account.name }}
+                            </a>
+                        </td>
+                        <td><span class="badge bg-info">{{ row.account.type_label }}</span></td>
+                        <td class="text-end text-success fw-bold">{{ row.total_debit|number }}</td>
+                        <td class="text-end text-danger fw-bold">{{ row.total_credit|number }}</td>
+                        <td class="text-end fw-bold {% if row.balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ row.balance|number }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-dark fw-bold">
+                    <tr>
+                        <td colspan="3" class="text-center">الإجمالي</td>
+                        <td class="text-end text-success fs-6">{{ total_debit|number }}</td>
+                        <td class="text-end text-danger fs-6">{{ total_credit|number }}</td>
+                        <td class="text-end">
+                            {% if (total_debit - total_credit)|abs < 0.01 %}
+                                <span class="badge bg-success fs-6"><i class="fas fa-check me-1"></i>متوازن</span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6">غير متوازن</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-balance-scale fa-4x mb-3 opacity-50"></i>
+            <h5>لا توجد حركات محاسبية بعد</h5>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

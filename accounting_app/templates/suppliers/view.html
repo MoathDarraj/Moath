@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ supplier.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-truck me-2 text-warning"></i>{{ supplier.name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('suppliers_list') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i>رجوع</a>
+        <a href="{{ url_for('supplier_edit', id=supplier.id) }}" class="btn btn-outline-primary"><i class="fas fa-edit me-1"></i>تعديل</a>
+        <a href="{{ url_for('purchase_new') }}" class="btn btn-warning text-white"><i class="fas fa-plus me-1"></i>فاتورة شراء جديدة</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0"><i class="fas fa-truck me-2"></i>بيانات المورد</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr><td class="text-muted">الكود</td><td class="fw-bold">{{ supplier.code }}</td></tr>
+                    <tr><td class="text-muted">الاسم</td><td class="fw-bold">{{ supplier.name }}</td></tr>
+                    <tr><td class="text-muted">الهاتف</td><td>{{ supplier.phone or '-' }}</td></tr>
+                    <tr><td class="text-muted">البريد</td><td>{{ supplier.email or '-' }}</td></tr>
+                    <tr><td class="text-muted">الرقم الضريبي</td><td>{{ supplier.tax_number or '-' }}</td></tr>
+                    <tr><td class="text-muted">العنوان</td><td>{{ supplier.address or '-' }}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body text-center">
+                <p class="text-muted mb-1">المستحق للمورد</p>
+                <h3 class="fw-bold {% if supplier.get_balance() > 0 %}text-danger{% else %}text-success{% endif %}">
+                    {{ supplier.get_balance()|number }} ر.س
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-file-invoice me-2"></i>فواتير المورد</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if supplier.purchase_invoices %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>المدفوع</th>
+                                <th>المتبقي</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inv in supplier.purchase_invoices %}
+                            <tr>
+                                <td><a href="{{ url_for('purchase_view', id=inv.id) }}" class="text-decoration-none fw-bold">{{ inv.invoice_number }}</a></td>
+                                <td>{{ inv.invoice_date.strftime('%Y/%m/%d') }}</td>
+                                <td>{{ inv.total_amount|number }}</td>
+                                <td class="text-success">{{ inv.paid_amount|number }}</td>
+                                <td class="text-danger fw-bold">{{ inv.remaining_amount|number }}</td>
+                                <td>
+                                    {% if inv.status == 'paid' %}<span class="badge bg-success">مدفوعة</span>
+                                    {% elif inv.status == 'posted' %}<span class="badge bg-info">مرحّلة</span>
+                                    {% elif inv.status == 'cancelled' %}<span class="badge bg-secondary">ملغاة</span>
+                                    {% else %}<span class="badge bg-warning text-dark">مسودة</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-inbox fa-2x mb-2 opacity-50"></i>
+                    <p class="mb-0">لا توجد فواتير لهذا المورد</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

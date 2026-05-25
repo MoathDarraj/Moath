@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}قيود اليومية{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-journal-whills me-2 text-primary"></i>قيود اليومية</h2>
+    <a href="{{ url_for('journal_new') }}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>قيد جديد</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if entries %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>رقم القيد</th>
+                        <th>التاريخ</th>
+                        <th>البيان</th>
+                        <th>المرجع</th>
+                        <th>إجمالي المدين</th>
+                        <th>إجمالي الدائن</th>
+                        <th>متوازن</th>
+                        <th>الحالة</th>
+                        <th class="text-center">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <td><a href="{{ url_for('journal_view', id=entry.id) }}" class="text-decoration-none fw-bold text-primary">{{ entry.entry_number }}</a></td>
+                        <td>{{ entry.entry_date.strftime('%Y/%m/%d') }}</td>
+                        <td class="text-truncate" style="max-width:200px">{{ entry.description }}</td>
+                        <td class="text-muted small">{{ entry.reference or '-' }}</td>
+                        <td class="text-success fw-bold">{{ entry.total_debit|number }}</td>
+                        <td class="text-danger fw-bold">{{ entry.total_credit|number }}</td>
+                        <td>
+                            {% if entry.is_balanced %}
+                                <span class="badge bg-success"><i class="fas fa-check me-1"></i>متوازن</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-times me-1"></i>غير متوازن</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if entry.is_posted %}
+                                <span class="badge bg-success">مرحّل</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">مسودة</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('journal_view', id=entry.id) }}" class="btn btn-sm btn-outline-primary" title="عرض"><i class="fas fa-eye"></i></a>
+                            {% if not entry.is_posted %}
+                            <form method="POST" action="{{ url_for('journal_delete', id=entry.id) }}" class="d-inline" onsubmit="return confirm('هل تريد حذف هذا القيد؟')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف"><i class="fas fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-inbox fa-4x mb-3 opacity-50"></i>
+            <h5>لا توجد قيود بعد</h5>
+            <a href="{{ url_for('journal_new') }}" class="btn btn-primary mt-2">إضافة قيد جديد</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
